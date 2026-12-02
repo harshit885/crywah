@@ -21,12 +21,12 @@ public:
     ~Treadle() override { stopTimer(); }
 
     void paint(juce::Graphics&) override;
-    void mouseDown(const juce::MouseEvent&) override { setFromMouse(); }
-    void mouseDrag(const juce::MouseEvent&) override { setFromMouse(); }
+    void mouseDown(const juce::MouseEvent& e) override { setFromMouse(e); }
+    void mouseDrag(const juce::MouseEvent& e) override { setFromMouse(e); }
 
 private:
     void timerCallback() override { repaint(); }
-    void setFromMouse();
+    void setFromMouse(const juce::MouseEvent& e);
 
     CryWahProcessor& proc;
     juce::Slider& slider;

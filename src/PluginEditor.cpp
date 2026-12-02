@@ -92,13 +92,11 @@ Treadle::Treadle(CryWahProcessor& p, juce::Slider& s) : proc(p), slider(s)
     startTimerHz(30);
 }
 
-void Treadle::setFromMouse()
+void Treadle::setFromMouse(const juce::MouseEvent& e)
 {
-    const auto pos = juce::MouseInputSource::getCurrentRawMousePosition();
-    const auto local = getLocalPoint(nullptr, pos);
     const float h = (float) juce::jmax(1, getHeight());
     // up = toe down (more treble), like pressing the front of the pedal
-    slider.setValue(juce::jlimit(0.0f, 1.0f, 1.0f - local.y / h), juce::sendNotificationSync);
+    slider.setValue(juce::jlimit(0.0f, 1.0f, 1.0f - e.position.y / h), juce::sendNotificationSync);
 }
 
 void Treadle::paint(juce::Graphics& g)
