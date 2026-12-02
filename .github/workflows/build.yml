@@ -1,0 +1,38 @@
+name: Build Cry Wah
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libx11-dev libxrandr-dev libxinerama-dev \
+            libxcursor-dev libfreetype6-dev libfontconfig1-dev libgl1-mesa-dev libcurl4-openssl-dev
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: DSP test
+        shell: bash
+        run: |
+          if [ -f build/Release/wah_test.exe ]; then build/Release/wah_test.exe; else build/wah_test; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CryWah-${{ runner.os }}
+          path: |
+            build/CryWah_artefacts/Release/VST3
+            build/CryWah_artefacts/Release/AU
+            build/CryWah_artefacts/Release/Standalone
+            build/CryWah_artefacts/VST3
+            build/CryWah_artefacts/Standalone
