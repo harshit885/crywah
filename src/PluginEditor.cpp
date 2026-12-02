@@ -150,7 +150,6 @@ CryWahEditor::CryWahEditor(CryWahProcessor& p)
     : juce::AudioProcessorEditor(&p), proc(p), treadle(p, posSlider)
 {
     setLookAndFeel(&laf);
-    setSize(640, 580);
 
     posSlider.setSliderStyle(juce::Slider::LinearVertical);
     posSlider.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
@@ -174,6 +173,9 @@ CryWahEditor::CryWahEditor(CryWahProcessor& p)
     addKnob(sensK,  "sens",  "AUTO SENS");
     addKnob(decayK, "decay", "AUTO DECAY");
     addKnob(rateK,  "rate",  "LFO RATE");
+
+    // Size last: setSize() triggers resized(), which needs every child created.
+    setSize(640, 580);
 }
 
 CryWahEditor::~CryWahEditor()
@@ -213,6 +215,10 @@ void CryWahEditor::paint(juce::Graphics& g)
 
 void CryWahEditor::resized()
 {
+    for (auto* k : knobs)
+        if (k == nullptr)
+            return;
+
     auto area = getLocalBounds();
     area.removeFromTop(66);
 
